@@ -1,16 +1,35 @@
 use crate::app::app_state::AppState;
 use crate::handler::Error;
 use crate::handler::Error::InternalServerError;
+use crate::handler::user::get_response::GetResponse;
 use crate::handler::user::post_request::PostRequest;
 use crate::handler::user::post_response::PostResponse;
 use crate::model::user::User;
-use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use axum::{Extension, Json};
 
+mod get_response;
 mod post_request;
 mod post_response;
+
+pub(crate) async fn get_handler(
+    State(app_state): State<AppState>,
+    Extension(user_id): Extension<i64>,
+) -> Result<impl IntoResponse, Error> {
+    let (executor, repository) = (app_state.executor, app_state.user_repository);
+
+    let user = executor
+        .without_commit(async move |conn| Ok(repository.find(conn, user_id).await?))
+        .await
+        .map_err(Error::from)?;
+
+    Ok((
+        StatusCode::OK,
+        Json(GetResponse::new(user.name, user.email)),
+    ))
+}
 
 pub(crate) async fn post_handler(
     State(app_state): State<AppState>,
