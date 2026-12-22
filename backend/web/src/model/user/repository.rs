@@ -7,4 +7,5 @@ use sqlx::PgConnection;
 pub trait UserRepository: Send + Sync {
     async fn find(&self, conn: &mut PgConnection, user_id: i64) -> Result<User, Error>;
     async fn create(&self, conn: &mut PgConnection, user: User) -> Result<i64, Error>;
+    async fn delete(&self, conn: &mut PgConnection, user_id: i64) -> Result<(), Error>;
 }

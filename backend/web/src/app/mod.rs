@@ -19,7 +19,10 @@ pub async fn build(app_state: AppState) -> Router {
         .route("/users", post(user::post_handler));
 
     let private_router = Router::new()
-        .route("/users", get(user::get_handler))
+        .route(
+            "/users",
+            get(user::get_handler).delete(user::delete_handler),
+        )
         .layer(middleware::from_fn_with_state(app_state.clone(), auth));
 
     Router::new()

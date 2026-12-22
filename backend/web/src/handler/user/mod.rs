@@ -57,3 +57,20 @@ pub(crate) async fn post_handler(
 
     Ok((StatusCode::OK, Json(PostResponse::new(token))))
 }
+
+pub(crate) async fn delete_handler(
+    State(app_state): State<AppState>,
+    Extension(user_id): Extension<i64>,
+) -> Result<impl IntoResponse, Error> {
+    let (executor, repository) = (app_state.executor, app_state.user_repository);
+
+    executor
+        .with_commit(async move |conn| {
+            repository.find(conn, user_id).await?;
+            Ok(repository.delete(conn, user_id).await?)
+        })
+        .await
+        .map_err(Error::from)?;
+
+    Ok(StatusCode::NO_CONTENT)
+}

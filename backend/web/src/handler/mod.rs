@@ -1,5 +1,5 @@
 use crate::model;
-use crate::model::Error::Unexpected;
+use crate::model::Error::{NotFound, Unexpected};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 
@@ -8,6 +8,7 @@ pub(crate) mod user;
 
 pub(crate) enum Error {
     BadRequest(String),
+    NotFound(String),
     InternalServerError(String),
 }
 
@@ -15,6 +16,7 @@ impl Error {
     pub(super) fn info(self) -> (StatusCode, String) {
         match self {
             Self::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
+            Self::NotFound(msg) => (StatusCode::NOT_FOUND, msg),
             Self::InternalServerError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
         }
     }
@@ -23,7 +25,8 @@ impl Error {
 impl From<model::Error> for Error {
     fn from(e: model::Error) -> Self {
         match e {
-            Unexpected(msg) => Self::InternalServerError(msg),
+            NotFound(msg) => Self::NotFound(msg),
+            Unexpected(msg) => Self::InternalServerError("想定外エラー".to_string()),
         }
     }
 }
