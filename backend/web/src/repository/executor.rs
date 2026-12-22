@@ -34,4 +34,26 @@ impl Executor {
             }
         }
     }
+
+    pub(crate) async fn without_commit<F, T>(&self, f: F) -> Result<T, Error>
+    where
+        F: AsyncFnOnce(&mut PgConnection) -> Result<T, Error>,
+    {
+        let mut tx = self
+            .pool
+            .begin()
+            .await
+            .map_err(|e| Unexpected(e.to_string()))?;
+
+        match f(&mut *tx).await {
+            Ok(v) => {
+                tx.rollback().await.map_err(|e| Unexpected(e.to_string()))?;
+                Ok(v)
+            }
+            Err(e) => {
+                tx.rollback().await.map_err(|e| Unexpected(e.to_string()))?;
+                Err(e)
+            }
+        }
+    }
 }

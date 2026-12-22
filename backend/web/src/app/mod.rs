@@ -6,7 +6,7 @@ use axum::extract::{Request, State};
 use axum::http::{StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use axum::routing::post;
+use axum::routing::{get, post};
 use axum::{Router, middleware};
 
 pub mod app_state;
@@ -19,7 +19,7 @@ pub async fn build(app_state: AppState) -> Router {
         .route("/users", post(user::post_handler));
 
     let private_router = Router::new()
-        .route("/users", post(user::post_handler))
+        .route("/users", get(user::get_handler))
         .layer(middleware::from_fn_with_state(app_state.clone(), auth));
 
     Router::new()
@@ -52,13 +52,13 @@ async fn auth(State(app_state): State<AppState>, mut req: Request, next: Next) -
         }
     };
 
-    let claims = match jwt.verify_jwt(token) {
-        Ok(c) => c,
+    let user_id = match jwt.verify_jwt(token) {
+        Ok(v) => v,
         Err(_) => {
             return StatusCode::UNAUTHORIZED.into_response();
         }
     };
 
-    req.extensions_mut().insert(claims);
+    req.extensions_mut().insert(user_id);
     next.run(req).await
 }

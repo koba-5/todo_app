@@ -1,9 +1,11 @@
 use crate::model::Error;
 use crate::model::Error::Unexpected;
 use crate::utils::password::hash_password;
+use sqlx::FromRow;
 
 pub mod repository;
 
+#[derive(FromRow)]
 pub struct User {
     pub(crate) name: String,
     pub(crate) email: String,
