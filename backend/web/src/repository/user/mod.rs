@@ -1,5 +1,5 @@
 use crate::model::Error;
-use crate::model::Error::Unexpected;
+use crate::model::Error::{NotFound, Unexpected};
 use crate::model::user::User;
 use crate::model::user::repository::UserRepository;
 use async_trait::async_trait;
@@ -17,7 +17,10 @@ impl UserRepository for UserRepositoryImpl {
             .bind(user_id)
             .fetch_one(conn)
             .await
-            .map_err(|e| Unexpected(e.to_string()))?;
+            .map_err(|e| match e {
+                sqlx::Error::RowNotFound => NotFound("ユーザが存在しません".to_string()),
+                e => Unexpected(e.to_string()),
+            })?;
 
         Ok(user)
     }
@@ -34,5 +37,17 @@ impl UserRepository for UserRepositoryImpl {
             .map_err(|e| Unexpected(e.to_string()))?;
 
         Ok(user_id)
+    }
+
+    async fn delete(&self, conn: &mut PgConnection, user_id: i64) -> Result<(), Error> {
+        const SQL: &str = r#"DELETE FROM "user" WHERE id = $1"#;
+
+        sqlx::query(SQL)
+            .bind(user_id)
+            .execute(conn)
+            .await
+            .map_err(|e| Unexpected(e.to_string()))?;
+
+        Ok(())
     }
 }

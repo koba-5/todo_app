@@ -14,7 +14,8 @@ async fn get() {
     // given
     let request = Request::get("/private/users")
         .header("AUTHORIZATION", "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjE4LCJleHAiOjE3OTQxMzkwNTF9.BYR2jqXdGUo7N5ctNA7AnWLOuhf9kOSNMSKdTcxJBYQ")
-        .body(Body::empty()).unwrap();
+        .body(Body::empty())
+        .unwrap();
 
     // when
     let actual = app.call(request).await.unwrap();
@@ -48,4 +49,22 @@ async fn post() {
     let body_bytes = to_bytes(actual.into_body(), usize::MAX).await.unwrap();
     let body: Value = serde_json::from_slice(&body_bytes).unwrap();
     assert!(body.get("token").is_some());
+}
+
+#[tokio::test]
+async fn delete() {
+    // setup
+    let mut app = setup().await;
+
+    // given
+    let request = Request::delete("/private/users")
+        .header("AUTHORIZATION", "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjE4LCJleHAiOjE3OTQxMzkwNTF9.BYR2jqXdGUo7N5ctNA7AnWLOuhf9kOSNMSKdTcxJBYQ")
+        .body(Body::empty())
+        .unwrap();
+
+    // when
+    let actual = app.call(request).await.unwrap();
+
+    // then
+    assert_eq!(actual.status(), StatusCode::UNAUTHORIZED);
 }
