@@ -7,6 +7,23 @@ use serde_json::{Value, json, to_vec};
 use tower::Service;
 
 #[tokio::test]
+async fn get() {
+    // setup
+    let mut app = setup().await;
+
+    // given
+    let request = Request::get("/private/users")
+        .header("AUTHORIZATION", "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjE4LCJleHAiOjE3OTQxMzkwNTF9.BYR2jqXdGUo7N5ctNA7AnWLOuhf9kOSNMSKdTcxJBYQ")
+        .body(Body::empty()).unwrap();
+
+    // when
+    let actual = app.call(request).await.unwrap();
+
+    // then
+    assert_eq!(actual.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
 async fn post() {
     // setup
     let mut app = setup().await;
