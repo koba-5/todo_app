@@ -1,5 +1,5 @@
 use crate::model;
-use crate::model::Error::{NotFound, Unexpected};
+use crate::model::Error::{NotFound, Unexpected, ValidationError};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 
@@ -25,8 +25,9 @@ impl Error {
 impl From<model::Error> for Error {
     fn from(e: model::Error) -> Self {
         match e {
+            ValidationError(msg) => Self::BadRequest(msg),
             NotFound(msg) => Self::NotFound(msg),
-            Unexpected(msg) => Self::InternalServerError("想定外エラー".to_string()),
+            Unexpected(_) => Self::InternalServerError("想定外エラー".to_string()),
         }
     }
 }
