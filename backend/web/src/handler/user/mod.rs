@@ -67,8 +67,7 @@ pub(crate) async fn delete_handler(
     executor
         .with_commit(async move |conn| {
             repository.find(conn, user_id).await?;
-            repository.delete(conn, user_id).await?;
-            Ok(())
+            Ok(repository.delete(conn, user_id).await?)
         })
         .await
         .map_err(Error::from)?;
